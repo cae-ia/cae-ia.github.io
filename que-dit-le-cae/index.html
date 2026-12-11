@@ -42,7 +42,7 @@ blockquote{margin:0 0 .9rem;font-size:1.02rem;line-height:1.55}mark{background:v
 .ans{background:var(--panel);border-radius:8px;padding:1.4rem 1.5rem 1.5rem;margin:0 0 2rem;border-left:4px solid var(--accent)}.ans .kick{margin-bottom:.6rem}.ans h2{font:600 1.3rem/1.3 var(--sans);margin:0 0 .8rem}
 .f{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.2rem;font:.85rem var(--sans);color:var(--muted);margin:1.8rem 0 1.2rem}.f select,.pill{font:.85rem var(--sans);color:var(--text);background:none;border:1px solid var(--rule);border-radius:999px;padding:.35rem .8rem;cursor:pointer}.f option{background:var(--bg)}.pill:hover{border-color:var(--accent);color:var(--accent)}.pill.k{background:var(--text);color:var(--bg);border-color:var(--text);margin-left:auto}.pill.k:hover{background:var(--accent);border-color:var(--accent);color:var(--bg)}
 .w{font-size:1.05rem;overflow-wrap:anywhere;border-left:3px solid var(--accent);padding:.2rem 0 .2rem 1rem;margin:1.5rem 0;max-width:44rem}
-.yr{font:600 .75rem var(--sans);letter-spacing:.08em;color:var(--accent);margin:1.8rem 0 .3rem}.li{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;border-top:1px solid var(--rule);padding:.55rem 0}.li a{color:var(--text);text-decoration:none}.li a:hover{color:var(--accent);text-decoration:underline}.li .m{white-space:nowrap}
+.th{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 1.4rem}.th .pill[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}.near{margin:0 0 2.6rem}.near .kick{margin-bottom:.8rem}.near details.q{background:var(--panel);padding:0 1.1rem;border-top:1px solid var(--rule)}.near details.q:first-of-type{border-top:2px solid var(--accent)}.sep{color:var(--muted)}.yr{font:600 .75rem var(--sans);letter-spacing:.08em;color:var(--accent);margin:1.8rem 0 .3rem}.li{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;border-top:1px solid var(--rule);padding:.55rem 0}.li a{color:var(--text);text-decoration:none}.li a:hover{color:var(--accent);text-decoration:underline}.li .m{white-space:nowrap}
 .me{max-width:46rem}.me h3{font:600 1.02rem var(--sans);margin:1.8rem 0 .4rem}.me p{margin:0 0 .8rem}
 footer{margin-top:4rem;border-top:1px solid var(--rule);font-size:.88rem;color:var(--muted)}footer p{max-width:46rem;margin:1rem 0}footer .page{padding-bottom:2.5rem}
 @media(max-width:44rem){body{font-size:17px}.in{padding-top:2.2rem;padding-bottom:2rem}.lab{display:none}.hero svg{opacity:.35}.b{padding-left:0}.n{min-width:1.4rem;font-size:1.5rem}.ans{padding:1.1rem}.cta{padding:.8rem 1rem}form{padding-left:1rem}.pill.k{margin-left:0}.tabs button{padding:.5rem .5rem;font-size:.88rem}}
@@ -56,16 +56,17 @@ footer{margin-top:4rem;border-top:1px solid var(--rule);font-size:.88rem;color:v
 <form id="f" role="search"><input id="q" type="search" aria-label="Votre question" placeholder="Faut-il augmenter le Smic ?" autocomplete="off" maxlength="300"><button class="cta" id="go" disabled>Chercher</button></form></div>
 </header>
 <main class="page" id="m"><p class="m" id="st" role="status" style="margin-top:2rem">Chargement des publications</p></main>
-<footer><div class="page"><p>Les réponses préparées sont rédigées avec l'IA à partir d'extraits, puis comparées phrase par phrase à ces extraits. La recherche affiche des extraits et ne rédige rien. Seules les publications du CAE font foi, à leur date.</p><p>Proposition de travail d'Adrien Joly (LSE), non validée par le CAE. Votre question reste dans votre navigateur. Méthode inspirée de <a href="https://recherche.ccomptes.fr/">Qu'en dit la Cour ?</a>. <span id="cov"></span></p></div></footer>
+<footer><div class="page"><p>Les réponses préparées sont rédigées avec l'IA à partir d'extraits, puis comparées phrase par phrase à ces extraits. La recherche affiche des extraits et ne rédige rien. Seules les publications du CAE font foi, à leur date. Les Focus n'engagent que leurs auteurs.</p><p>Proposition de travail d'Adrien Joly (LSE), non validée par le CAE. Votre question reste dans votre navigateur. Méthode inspirée de <a href="https://recherche.ccomptes.fr/">Qu'en dit la Cour ?</a>. <span id="cov"></span></p></div></footer>
 <script type="module">
-import { Engine, tokens, stem, fold, SYNONYMS } from "./search.js?v=mxjaum10";
+import { Engine, tokens, stem, fold, SYNONYMS } from "./search.js?v=mxjlmzba";
+import { Bank } from "./bank.js?v=mxjlmzba";
 const $ = i => document.getElementById(i), M = $("m");
 const el = (t, p = {}, ...k) => { const n = Object.assign(document.createElement(t), p); n.append(...k.flat().filter(x => x != null)); return n; };
-const gz = async f => new Response((await fetch("data/" + f + ".gz?v=mxjaum10").then(r => { if (!r.ok) throw Error(f); return r; })).body.pipeThrough(new DecompressionStream("gzip")));
+const gz = async f => new Response((await fetch("data/" + f + ".gz?v=mxjlmzba").then(r => { if (!r.ok) throw Error(f); return r; })).body.pipeThrough(new DecompressionStream("gzip")));
 const MO = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const day = d => d ? MO[+d.slice(5, 7) - 1] + " " + d.slice(0, 4) : "date inconnue";
 let force = null, E, ANS = [], cur = null, only = null, tab = "qf", F = { kind: "", from: "", sort: "s" }; const T = {};
-const txt = d => T[d] ??= fetch(`data/txt/${d}.json?v=mxjaum10`).then(r => r.json());
+const txt = d => T[d] ??= fetch(`data/txt/${d}.json?v=mxjlmzba`).then(r => r.json());
 const pdf = (d, p) => `${E.docs[d].pdf}#page=${p}`;
 const ext = (href, textContent, className = "", title = "") => el("a", { href, textContent, className, title, target: "_blank", rel: "noopener" });
 
@@ -86,20 +87,23 @@ async function quote(d, c, Q) { const t = (await txt(d))[c - E.docs[d].start]; r
 const cite = s => s.map(x => ext(pdf(x.doc, x.page), `${E.docs[x.doc].kind} ${E.docs[x.doc].date.slice(0, 4)}, p. ${x.page}`, "c", E.docs[x.doc].title));
 const body = a => [el("ul", {}, a.pts.map(p => el("li", {}, p.t, " ", cite(p.s)))), el("p", { className: "lim" }, a.lim)];
 const lead = a => el("p", { className: "lead" }, a.rep.map(r => [r.t, " ", cite(r.s), " "]).flat(2));
-const KEY = { smic: /smic|salaires? minimum/, dette: /dette|endettement/, carbone: /taxes? carbone|tarification du carbone|taxe.*(essence|co2)/, classes: /taille des classes|eleves par classe|classes? (surcharge|trop|de cp)|dedoubl/, succession: /succession|heritage|heriter/, renovation: /renov|passoire|isolation/ };
+const card = (a, n, open) => el("details", { className: "q", open: !!open }, el("summary", {}, el("span", { className: "n", textContent: n }), el("span", { className: "h" }, el("span", { className: "t", textContent: a.q }), el("span", { className: "v", textContent: a.rep[0].t }))), el("div", { className: "b" }, lead(a), body(a)));
+let BANK, theme = "";
 // --- home
-function tabs() { const X = [["qf", "Les grandes questions"], ["pub", "Toutes les publications"], ["me", "La méthode"]];
+function tabs() { const X = [["qf", "Les questions"], ["pub", "Toutes les publications"], ["me", "La méthode"]];
   return el("div", { className: "tabs", role: "tablist" }, X.map(([k, t]) => { const b = el("button", { type: "button", textContent: t }); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", k === tab); b.onclick = () => { tab = k; home(); }; return b; })); }
 function home() { cur = null; only = null; const out = [tabs()];
-  if (tab === "qf") ANS.forEach((a, i) => out.push(el("details", { className: "q", id: "a-" + a.id }, el("summary", {}, el("span", { className: "n", textContent: i + 1 }), el("span", { className: "h" }, el("span", { className: "t", textContent: a.q }), el("span", { className: "v", textContent: a.rep[0].t }))), el("div", { className: "b" }, lead(a), body(a), more(a.q)))));
+  if (tab === "qf") { const TH = ["", ...new Set(ANS.map(a => a.theme))].sort((x, y) => x.localeCompare(y, "fr")), L = ANS.filter(a => theme ? a.theme === theme : a.top);
+    out.push(el("div", { className: "th" }, TH.map(t => { const b = el("button", { type: "button", className: "pill", textContent: t ? `${t} ${ANS.filter(a => a.theme === t).length}` : "À la une" }); b.setAttribute("aria-pressed", t === theme); b.onclick = () => { theme = t; home(); }; return b; })));
+    L.forEach((a, i) => out.push(card(a, i + 1))); }
   if (tab === "pub") { let y = ""; E.docs.map((d, i) => [d, i]).sort((a, b) => (b[0].date || "").localeCompare(a[0].date || "")).forEach(([d]) => { const z = (d.date || "").slice(0, 4); if (z !== y) out.push(el("h2", { className: "yr", textContent: y = z })); out.push(el("div", { className: "li" }, ext(d.url, d.title), el("span", { className: "m", textContent: d.kind }))); }); }
   if (tab === "me") out.push(el("div", { className: "me" }, METHOD.map(([h, p]) => [el("h3", { textContent: h }), ...p.map(x => el("p", { textContent: x }))]).flat()));
   M.replaceChildren(...out); }
 const more = q => { const b = el("button", { className: "pill", type: "button", textContent: "Voir toutes les publications sur cette question" }); b.style.marginTop = "1rem"; b.onclick = () => { $("q").value = q; go(); }; return b; };
 const METHOD = [
   ["Comment les publications sont trouvées", ["Chaque Note et chaque Focus est découpé en passages d'une page au plus. La recherche compare les mots de la question, son sens, et une liste de questions courantes associées à chaque publication par une IA. Elle regroupe ensuite les passages par publication et favorise légèrement les plus récentes."]],
-  ["Comment les réponses préparées sont écrites", ["Un modèle d'IA rédige à partir des seuls extraits du CAE. Chaque phrase est ensuite comparée par une seconde IA au passage cité, et corrigée si le chiffre, la date ou le périmètre ne correspond pas. L'équipe du CAE ne les a pas relues."]],
-  ["Ce que valent les résultats", ["Sur 40 questions en langage courant, écrites par une autre IA qui ne connaissait pas l'outil, la bonne publication arrive en tête 28 fois et dans les cinq premières 36 fois (décembre 2026).", "Sur 15 questions sans rapport avec les travaux du CAE, 4 ont reçu des résultats sans avertissement."]],
+  ["Comment les réponses préparées sont écrites", ["Une première IA lit les Notes en entier et prépare les questions. Une deuxième rédige les réponses à partir des seuls extraits. Une troisième compare chaque phrase à l'extrait cité et corrige les erreurs : sur 394 phrases, 49 points ont été corrigés ou supprimés. L'équipe du CAE ne les a pas relues.", "Pour l'instant, les questions couvrent treize Notes de septembre 2025 à novembre 2026, et six grands thèmes."]],
+  ["Ce que valent les résultats", ["Sur 40 questions en langage courant, écrites par une autre IA qui ne connaissait pas l'outil, la bonne publication arrive en tête 28 fois et dans les cinq premières 36 fois (décembre 2026).", "Sur 50 questions préparées puis reformulées, la bonne réponse figure 48 fois parmi les trois proposées."]],
   ["Ce qui manque", ["Les tableaux et les graphiques sont mal lus. Trois publications sans PDF sont absentes et douze Focus n'existent qu'en anglais. Les nouvelles publications sont ajoutées à la main."]]];
 // --- results
 function filters(R, Q, text) { const sel = (k, L, label) => { const s = el("select", {}, L.map(([value, textContent]) => el("option", { value, textContent, selected: F[k] === value }))); s.setAttribute("aria-label", label); s.onchange = () => { F[k] = s.value; run(); }; return s; };
@@ -113,9 +117,9 @@ async function run() {
   const out = []; let L = R.results; R.forced = force === text && R.weak === 2; const none = !L.length || (R.weak === 2 && only == null && !R.forced);
   if (only != null) { const b = el("button", { className: "pill", type: "button", textContent: "Chercher partout" }); b.onclick = () => { only = null; run(); }; out.push(el("p", { className: "w" }, "Recherche dans « " + E.docs[only].title + " » ", b)); }
   const near = R.results.length; if (none) R.results = []; out.push(filters(R, Q, text));
-  const a = only == null && !none ? ANS.find(a => KEY[a.id]?.test(fold(text))) : null;
-  if (a) out.push(el("section", { className: "ans" }, el("p", { className: "kick", textContent: "Réponse préparée" }), el("h2", { textContent: a.q }), lead(a), body(a)));
-  if (none) { const b = el("button", { className: "pill", type: "button", textContent: "Revenir aux grandes questions" }); b.onclick = () => { $("q").value = ""; go(); }; out.push(el("p", { className: "w", textContent: "Je n'ai pas trouvé de publication du CAE qui traite cette question. Essayez avec d'autres mots, par exemple le nom de la politique publique." }), el("div", { className: "f" }, near ? (() => { const c = el("button", { className: "pill", type: "button", textContent: "Voir quand même les plus proches" }); c.onclick = () => { force = text; run(); }; return c; })() : null, b)); M.replaceChildren(...out); return; }
+  const mb = only == null ? BANK.match(text, R.weak === 2 ? [] : E.search(text).results.map(r => r.doc)) : { open: null, near: [] }, a = mb.open !== null || (mb.near.length && R.weak < 2);
+  if (a) out.push(el("section", { className: "near" }, el("p", { className: "kick", textContent: mb.open !== null ? "Réponse préparée" : "Questions proches, avec une réponse préparée" }), (mb.open !== null ? [mb.open, ...mb.near] : mb.near).map((i, k) => card(ANS[i], k + 1, i === mb.open))), none ? null : el("p", { className: "kick sep", textContent: "Publications" }));
+  if (none) { const b = el("button", { className: "pill", type: "button", textContent: "Revenir aux grandes questions" }); b.onclick = () => { $("q").value = ""; go(); }; out.push(el("p", { className: "w", textContent: "Je n'ai pas trouvé de publication du CAE qui traite cette question. Essayez avec d'autres mots, par exemple le nom de la politique publique." }), el("div", { className: "f" }, near ? (() => { const c = el("button", { className: "pill", type: "button", textContent: "Voir quand même les plus proches" }); c.onclick = () => { force = text; run(); }; return c; })() : null, b)); M.replaceChildren(...out.filter(Boolean)); return; }
   if (R.weak === 1 && only == null && !a) out.push(el("p", { className: "w", textContent: "Correspondance partielle : vérifiez que ces extraits répondent bien à votre question." }));
   if (F.sort === "d") L = [...L].sort((x, y) => (E.docs[y.doc].date || "").localeCompare(E.docs[x.doc].date || ""));
   if (R.forced) out.push(el("p", { className: "w", textContent: "Voici les publications les plus proches. Elles ne répondent peut-être pas à votre question." }));
@@ -123,7 +127,7 @@ async function run() {
     const b = el("button", { className: "pill", type: "button", textContent: "Chercher dans ce document" }); b.onclick = () => { only = r.doc; run(); scrollTo(0, 0); };
     out.push(el("article", { className: "q" }, el("div", { className: "hd" }, el("span", { className: "n", textContent: ++i }), el("div", { className: "h" }, el("h2", { className: "t" }, ext(D.url, D.title)), el("span", { className: "m", textContent: [D.kind, day(D.date), D.authors.join(", "), D.lang === "en" ? "texte en anglais" : ""].filter(Boolean).join(" · ") }))),
       el("div", { className: "b" }, await Promise.all(pick.slice(0, only != null ? 8 : 2).map(c => quote(r.doc, c, Q))), only == null ? b : null))); }
-  if (cur === id) M.replaceChildren(...out);
+  if (cur === id) M.replaceChildren(...out.filter(Boolean));
 }
 // Synthesis is done by the user's own assistant. Rules follow the errors found in testing: scope, reversed meaning, dates, missing answers.
 async function prompt(text, L, Q) {
@@ -156,7 +160,7 @@ const fromHash = () => { let t = ""; try { t = decodeURIComponent(location.hash.
 $("f").onsubmit = e => { e.preventDefault(); go(); }; addEventListener("hashchange", fromHash); addEventListener("popstate", fromHash);
 try {
   const [ix, ans, off, post, tv, ts, cv] = await Promise.all([gz("index.json").then(r => r.json()), gz("answers.json").then(r => r.json()), ...["off.bin", "post.bin", "tv.bin", "ts.bin", "cv.bin"].map(f => gz(f).then(r => r.arrayBuffer()))]);
-  ANS = ans; E = new Engine({ ...ix, vocab: new Map(ix.terms.map((t, i) => [t, i])), off: new Uint32Array(off), post: new Uint16Array(post), tv: new Int8Array(tv), ts: new Float32Array(ts), cv: new Int8Array(cv), dim: 128 });
+  ANS = ans; BANK = new Bank(ANS); E = new Engine({ ...ix, vocab: new Map(ix.terms.map((t, i) => [t, i])), off: new Uint32Array(off), post: new Uint16Array(post), tv: new Int8Array(tv), ts: new Float32Array(ts), cv: new Int8Array(cv), dim: 128 });
   const ds = E.docs.map(d => d.date).filter(Boolean).sort(), nn = E.docs.filter(d => d.kind === "Note").length;
   $("cov").textContent = `${nn} Notes et ${E.docs.length - nn} Focus, jusqu'à ${day(ds.at(-1))}.`; $("go").disabled = false; location.hash.length > 1 ? fromHash() : home();
 } catch (e) { $("st").textContent = "Les publications n'ont pas pu être chargées. Rechargez la page, ou essayez un navigateur plus récent."; console.error(e); }
