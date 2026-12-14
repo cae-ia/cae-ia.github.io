@@ -62,15 +62,15 @@ footer{margin-top:4rem;border-top:1px solid var(--rule);font-size:.88rem;color:v
 <main class="page" id="m"><p class="m" id="st" role="status" style="margin-top:2rem">Chargement des publications</p></main>
 <footer><div class="page"><p>Les réponses sont rédigées avec l'IA à partir d'extraits, puis comparées phrase par phrase à ces extraits. La recherche affiche des extraits et ne rédige rien. Seules les publications du CAE font foi, à leur date. Les Focus n'engagent que leurs auteurs.</p><p>Proposition de travail d'Adrien Joly (LSE), non validée par le CAE. Votre question reste dans votre navigateur. Méthode inspirée de <a href="https://recherche.ccomptes.fr/">Qu'en dit la Cour ?</a>. <span id="cov"></span></p></div></footer>
 <script type="module">
-import { Engine, tokens, stem, fold, SYNONYMS } from "./search.js?v=mxn67yjk";
-import { Bank } from "./bank.js?v=mxn67yjk";
+import { Engine, tokens, stem, fold, SYNONYMS } from "./search.js?v=mxn6agau";
+import { Bank } from "./bank.js?v=mxn6agau";
 const $ = i => document.getElementById(i), M = $("m");
 const el = (t, p = {}, ...k) => { const n = Object.assign(document.createElement(t), p); n.append(...k.flat().filter(x => x != null)); return n; };
-const gz = async f => new Response((await fetch("data/" + f + ".gz?v=mxn67yjk").then(r => { if (!r.ok) throw Error(f); return r; })).body.pipeThrough(new DecompressionStream("gzip")));
+const gz = async f => new Response((await fetch("data/" + f + ".gz?v=mxn6agau").then(r => { if (!r.ok) throw Error(f); return r; })).body.pipeThrough(new DecompressionStream("gzip")));
 const MO = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const day = d => d ? MO[+d.slice(5, 7) - 1] + " " + d.slice(0, 4) : "date inconnue";
 let force = null, E, ANS = [], cur = null, only = null, tab = "qf", F = { kind: "", from: "", sort: "s" }; const T = {};
-const txt = d => T[d] ??= fetch(`data/txt/${d}.json?v=mxn67yjk`).then(r => r.json());
+const txt = d => T[d] ??= fetch(`data/txt/${d}.json?v=mxn6agau`).then(r => r.json());
 const pdf = (d, p) => `${E.docs[d].pdf}#page=${p}`;
 const ext = (href, textContent, className = "", title = "") => el("a", { href, textContent, className, title, target: "_blank", rel: "noopener" });
 
@@ -120,7 +120,7 @@ function ragView(r) { const k = el("p", { className: "kick", textContent: "Synth
   for (const x of L) { if (/^HORS\s*:/.test(x)) out.push(el("p", { className: "w", textContent: x.replace(/^HORS\s*:\s*/, "") }));
     else if (/^REPONSE\s*:/i.test(x)) out.push(el("p", { className: "lead" }, withCites(x.replace(/^REPONSE\s*:\s*/i, ""), S)));
     else if (/^[-•*]\s/.test(x)) li.push(el("li", {}, withCites(x.replace(/^[-•*]\s+/, ""), S)));
-    else if (/^LIMITE\s*:/i.test(x)) { if (li.length) out.push(el("ul", {}, li.splice(0))); out.push(el("p", { className: "lim" }, x.replace(/^LIMITE\s*:\s*/i, ""))); } }
+    else if (/^LIMITE\s*:/i.test(x)) { if (li.length) out.push(el("ul", {}, li.splice(0))); out.push(el("p", { className: "lim" }, x.replace(/^LIMITE\s*:\s*/i, "").replace(/\s*(\[\d+(?:\s*[,;]\s*\d+)*\])+/g, ""))); } }
   if (li.length) out.push(el("ul", {}, li));
   out.push(el("p", { className: "m", textContent: `Rédigé en ${r.seconds} s par ${r.model}, à partir de ${S.length} extraits · coût ${r.cost.toFixed(4)} $` }));
   return out; }
