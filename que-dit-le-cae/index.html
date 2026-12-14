@@ -56,21 +56,21 @@ footer{margin-top:4rem;border-top:1px solid var(--rule);font-size:.88rem;color:v
 <nav class="page top" aria-label="Site"><a href="../">CAE automation</a><a href="https://cae-eco.fr/">cae-eco.fr</a></nav>
 <header class="hero">
 <svg viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true"><path class="x" d="M810,415 C815,415 830,415 840,411 C850,407 860,395 870,390 C880,385 890,385 900,381 C910,377 920,370 930,365 C940,360 950,358 960,351 C970,344 980,333 990,323 C1000,314 1010,308 1020,294 C1030,279 1040,249 1050,234 C1060,218 1070,209 1080,199 C1090,190 1100,183 1110,176 C1120,169 1130,165 1140,158 C1150,150 1160,148 1170,130 C1180,113 1195,65 1200,52"/><path d="M810,397 C815,394 830,383 840,376 C850,370 860,364 870,358 C880,351 890,344 900,337 C910,330 920,321 930,317 C940,312 950,313 960,310 C970,306 980,300 990,296 C1000,291 1010,288 1020,282 C1030,276 1040,267 1050,261 C1060,256 1070,252 1080,248 C1090,243 1100,239 1110,236 C1120,233 1130,233 1140,229 C1150,226 1160,221 1170,215 C1180,209 1195,196 1200,192"/></svg><span class="lab x" style="top:calc(12.4% - 1.5rem)" aria-hidden="true">160 Focus</span><span class="lab" style="top:calc(45.8% + 1.1rem)" aria-hidden="true">99 Notes</span>
-<div class="page in"><p class="kick">Notes et Focus depuis 2013</p><h1>Que dit le CAE ?</h1>
+<div class="page in"><h1>Que dit le CAE ?</h1>
 <form id="f" role="search"><input id="q" type="search" aria-label="Votre question" placeholder="Faut-il augmenter le Smic ?" autocomplete="off" maxlength="300" role="combobox" aria-autocomplete="list" aria-controls="sg" aria-expanded="false"><button class="cta" id="go" disabled>Chercher</button><ul id="sg" role="listbox" aria-label="Questions suggérées" hidden></ul></form></div>
 </header>
 <main class="page" id="m"><p class="m" id="st" role="status" style="margin-top:2rem">Chargement des publications</p></main>
 <footer><div class="page"><p>Les réponses sont rédigées avec l'IA à partir d'extraits, puis comparées phrase par phrase à ces extraits. La recherche affiche des extraits et ne rédige rien. Seules les publications du CAE font foi, à leur date. Les Focus n'engagent que leurs auteurs.</p><p>Proposition de travail d'Adrien Joly (LSE), non validée par le CAE. Votre question reste dans votre navigateur. Méthode inspirée de <a href="https://recherche.ccomptes.fr/">Qu'en dit la Cour ?</a>. <span id="cov"></span></p></div></footer>
 <script type="module">
-import { Engine, tokens, stem, fold, SYNONYMS } from "./search.js?v=mxn4vj8n";
-import { Bank } from "./bank.js?v=mxn4vj8n";
+import { Engine, tokens, stem, fold, SYNONYMS } from "./search.js?v=mxn558tv";
+import { Bank } from "./bank.js?v=mxn558tv";
 const $ = i => document.getElementById(i), M = $("m");
 const el = (t, p = {}, ...k) => { const n = Object.assign(document.createElement(t), p); n.append(...k.flat().filter(x => x != null)); return n; };
-const gz = async f => new Response((await fetch("data/" + f + ".gz?v=mxn4vj8n").then(r => { if (!r.ok) throw Error(f); return r; })).body.pipeThrough(new DecompressionStream("gzip")));
+const gz = async f => new Response((await fetch("data/" + f + ".gz?v=mxn558tv").then(r => { if (!r.ok) throw Error(f); return r; })).body.pipeThrough(new DecompressionStream("gzip")));
 const MO = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const day = d => d ? MO[+d.slice(5, 7) - 1] + " " + d.slice(0, 4) : "date inconnue";
 let force = null, E, ANS = [], cur = null, only = null, tab = "qf", F = { kind: "", from: "", sort: "s" }; const T = {};
-const txt = d => T[d] ??= fetch(`data/txt/${d}.json?v=mxn4vj8n`).then(r => r.json());
+const txt = d => T[d] ??= fetch(`data/txt/${d}.json?v=mxn558tv`).then(r => r.json());
 const pdf = (d, p) => `${E.docs[d].pdf}#page=${p}`;
 const ext = (href, textContent, className = "", title = "") => el("a", { href, textContent, className, title, target: "_blank", rel: "noopener" });
 
