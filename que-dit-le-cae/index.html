@@ -62,15 +62,15 @@ footer{margin-top:4rem;border-top:1px solid var(--rule);font-size:.88rem;color:v
 <main class="page" id="m"><p class="m" id="st" role="status" style="margin-top:2rem">Chargement des publications</p></main>
 <footer><div class="page"><p>Les réponses sont rédigées avec l'IA à partir d'extraits, puis comparées phrase par phrase à ces extraits. La recherche affiche des extraits et ne rédige rien. Seules les publications du CAE font foi, à leur date. Les Focus n'engagent que leurs auteurs.</p><p>Proposition de travail d'Adrien Joly (LSE), non validée par le CAE. Votre question reste dans votre navigateur. Méthode inspirée de <a href="https://recherche.ccomptes.fr/">Qu'en dit la Cour ?</a>. <span id="cov"></span></p></div></footer>
 <script type="module">
-import { Engine, tokens, stem, fold, SYNONYMS } from "./search.js?v=mxn5sa3u";
-import { Bank } from "./bank.js?v=mxn5sa3u";
+import { Engine, tokens, stem, fold, SYNONYMS } from "./search.js?v=mxn67yjk";
+import { Bank } from "./bank.js?v=mxn67yjk";
 const $ = i => document.getElementById(i), M = $("m");
 const el = (t, p = {}, ...k) => { const n = Object.assign(document.createElement(t), p); n.append(...k.flat().filter(x => x != null)); return n; };
-const gz = async f => new Response((await fetch("data/" + f + ".gz?v=mxn5sa3u").then(r => { if (!r.ok) throw Error(f); return r; })).body.pipeThrough(new DecompressionStream("gzip")));
+const gz = async f => new Response((await fetch("data/" + f + ".gz?v=mxn67yjk").then(r => { if (!r.ok) throw Error(f); return r; })).body.pipeThrough(new DecompressionStream("gzip")));
 const MO = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const day = d => d ? MO[+d.slice(5, 7) - 1] + " " + d.slice(0, 4) : "date inconnue";
 let force = null, E, ANS = [], cur = null, only = null, tab = "qf", F = { kind: "", from: "", sort: "s" }; const T = {};
-const txt = d => T[d] ??= fetch(`data/txt/${d}.json?v=mxn5sa3u`).then(r => r.json());
+const txt = d => T[d] ??= fetch(`data/txt/${d}.json?v=mxn67yjk`).then(r => r.json());
 const pdf = (d, p) => `${E.docs[d].pdf}#page=${p}`;
 const ext = (href, textContent, className = "", title = "") => el("a", { href, textContent, className, title, target: "_blank", rel: "noopener" });
 
@@ -110,7 +110,7 @@ const METHOD = [
   ["Ce que valent les résultats", ["Sur 40 questions en langage courant, écrites par une autre IA qui ne connaissait pas l'outil, la bonne publication arrive en tête 28 fois et dans les cinq premières 36 fois (décembre 2026).", "Sur 50 questions de la liste, reformulées, la bonne réponse figure 48 fois parmi les trois proposées."]],
   ["Ce qui manque", ["Les tableaux et les graphiques sont mal lus. Trois publications sans PDF sont absentes et douze Focus n'existent qu'en anglais. Les nouvelles publications sont ajoutées à la main."]]];
 // --- local RAG demo (demo/serve_rag.py on port 8769; inactive on the public site)
-const RAG_REMOTE = "", // Cloudflare relay (relay/worker.js), e.g. https://que-dit-le-cae-rag.<compte>.workers.dev/api/rag
+const RAG_REMOTE = "https://que-dit-le-cae-rag.cae-ia.workers.dev/api/rag", // Cloudflare relay (relay/worker.js), e.g. https://que-dit-le-cae-rag.<compte>.workers.dev/api/rag
   RAG_URL = location.port === "8769" && location.hostname === "127.0.0.1" ? "/api/rag" : RAG_REMOTE, RAG = !!RAG_URL, RC = {};
 const withCites = (s, S) => { const o = []; s.split(/((?:\s*\[\d+(?:\s*[,;]\s*\d+)*\])+)/).forEach(x => { if (!/\[\d/.test(x)) return x && o.push(x);
   const ns = [...new Set((x.match(/\d+/g) || []).map(Number))].map(n => S[n - 1]).filter(Boolean); o.push(" ", ...cite([...new Map(ns.map(z => [z.doc + ":" + z.page, z])).values()].slice(0, 3))); }); return o; };
