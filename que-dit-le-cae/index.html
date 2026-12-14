@@ -11,7 +11,7 @@
 @font-face{font-family:"Source Serif 4";src:url(fonts/SourceSerif4-it.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
 @font-face{font-family:Inter;src:url(fonts/Inter.woff2) format("woff2");font-weight:400 700;font-display:swap}
 /* Same tokens as the monthly review, Gen-AI, Jobs and Growth */
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#161513);--text:light-dark(#1f1d1a,#ebe7df);--muted:light-dark(#6b665e,#a39d93);--rule:light-dark(#e4e0d8,#34312c);--accent:light-dark(#7a2e1f,#e3a08f);--panel:light-dark(#f3f0ea,#201e1b);--hl:light-dark(#f6e3b4,#54431a);--sans:Inter,system-ui,sans-serif}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10161d);--text:light-dark(#1b2430,#e6ebf1);--muted:light-dark(#5f6b78,#9aa6b3);--rule:light-dark(#dee2e6,#2c3642);--accent:light-dark(#0053a0,#7fb2e6);--panel:light-dark(#f2f6fb,#18212b);--hl:light-dark(#dbe9f7,#1f3a57);--sans:Inter,system-ui,sans-serif}
 *{box-sizing:border-box}[hidden]{display:none!important}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:18px/1.6 "Source Serif 4",Georgia,serif}
 .page{max-width:60rem;margin:0 auto;padding-left:1rem;padding-right:1rem}
@@ -62,15 +62,15 @@ footer{margin-top:4rem;border-top:1px solid var(--rule);font-size:.88rem;color:v
 <main class="page" id="m"><p class="m" id="st" role="status" style="margin-top:2rem">Chargement des publications</p></main>
 <footer><div class="page"><p>Les réponses sont rédigées avec l'IA à partir d'extraits, puis comparées phrase par phrase à ces extraits. La recherche affiche des extraits et ne rédige rien. Seules les publications du CAE font foi, à leur date. Les Focus n'engagent que leurs auteurs.</p><p>Proposition de travail d'Adrien Joly (LSE), non validée par le CAE. Votre question reste dans votre navigateur. Méthode inspirée de <a href="https://recherche.ccomptes.fr/">Qu'en dit la Cour ?</a>. <span id="cov"></span></p></div></footer>
 <script type="module">
-import { Engine, tokens, stem, fold, SYNONYMS } from "./search.js?v=mxn5giia";
-import { Bank } from "./bank.js?v=mxn5giia";
+import { Engine, tokens, stem, fold, SYNONYMS } from "./search.js?v=mxn5sa3u";
+import { Bank } from "./bank.js?v=mxn5sa3u";
 const $ = i => document.getElementById(i), M = $("m");
 const el = (t, p = {}, ...k) => { const n = Object.assign(document.createElement(t), p); n.append(...k.flat().filter(x => x != null)); return n; };
-const gz = async f => new Response((await fetch("data/" + f + ".gz?v=mxn5giia").then(r => { if (!r.ok) throw Error(f); return r; })).body.pipeThrough(new DecompressionStream("gzip")));
+const gz = async f => new Response((await fetch("data/" + f + ".gz?v=mxn5sa3u").then(r => { if (!r.ok) throw Error(f); return r; })).body.pipeThrough(new DecompressionStream("gzip")));
 const MO = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const day = d => d ? MO[+d.slice(5, 7) - 1] + " " + d.slice(0, 4) : "date inconnue";
 let force = null, E, ANS = [], cur = null, only = null, tab = "qf", F = { kind: "", from: "", sort: "s" }; const T = {};
-const txt = d => T[d] ??= fetch(`data/txt/${d}.json?v=mxn5giia`).then(r => r.json());
+const txt = d => T[d] ??= fetch(`data/txt/${d}.json?v=mxn5sa3u`).then(r => r.json());
 const pdf = (d, p) => `${E.docs[d].pdf}#page=${p}`;
 const ext = (href, textContent, className = "", title = "") => el("a", { href, textContent, className, title, target: "_blank", rel: "noopener" });
 
@@ -110,10 +110,11 @@ const METHOD = [
   ["Ce que valent les résultats", ["Sur 40 questions en langage courant, écrites par une autre IA qui ne connaissait pas l'outil, la bonne publication arrive en tête 28 fois et dans les cinq premières 36 fois (décembre 2026).", "Sur 50 questions de la liste, reformulées, la bonne réponse figure 48 fois parmi les trois proposées."]],
   ["Ce qui manque", ["Les tableaux et les graphiques sont mal lus. Trois publications sans PDF sont absentes et douze Focus n'existent qu'en anglais. Les nouvelles publications sont ajoutées à la main."]]];
 // --- local RAG demo (demo/serve_rag.py on port 8769; inactive on the public site)
-const RAG = location.port === "8769" && location.hostname === "127.0.0.1", RC = {};
+const RAG_REMOTE = "", // Cloudflare relay (relay/worker.js), e.g. https://que-dit-le-cae-rag.<compte>.workers.dev/api/rag
+  RAG_URL = location.port === "8769" && location.hostname === "127.0.0.1" ? "/api/rag" : RAG_REMOTE, RAG = !!RAG_URL, RC = {};
 const withCites = (s, S) => { const o = []; s.split(/((?:\s*\[\d+(?:\s*[,;]\s*\d+)*\])+)/).forEach(x => { if (!/\[\d/.test(x)) return x && o.push(x);
   const ns = [...new Set((x.match(/\d+/g) || []).map(Number))].map(n => S[n - 1]).filter(Boolean); o.push(" ", ...cite([...new Map(ns.map(z => [z.doc + ":" + z.page, z])).values()].slice(0, 3))); }); return o; };
-function ragView(r) { const k = el("p", { className: "kick", textContent: "Synthèse des extraits par IA (démonstration)" });
+function ragView(r) { const k = el("p", { className: "kick", textContent: "Synthèse des extraits par IA" });
   if (r.error) return [k, el("p", { className: "w", textContent: r.error })];
   const S = r.S, L = r.text.split("\n").map(x => x.trim()).filter(Boolean), out = [k], li = [];
   for (const x of L) { if (/^HORS\s*:/.test(x)) out.push(el("p", { className: "w", textContent: x.replace(/^HORS\s*:\s*/, "") }));
@@ -124,9 +125,9 @@ function ragView(r) { const k = el("p", { className: "kick", textContent: "Synth
   out.push(el("p", { className: "m", textContent: `Rédigé en ${r.seconds} s par ${r.model}, à partir de ${S.length} extraits · coût ${r.cost.toFixed(4)} $` }));
   return out; }
 function ragBox(text, L) {
-  const box = el("section", { className: "near rag" }, el("p", { className: "kick", textContent: "Synthèse des extraits par IA (démonstration)" }), el("p", { className: "m", textContent: "Rédaction à partir des extraits trouvés…" }));
+  const box = el("section", { className: "near rag" }, el("p", { className: "kick", textContent: "Synthèse des extraits par IA" }), el("p", { className: "m", textContent: "Rédaction à partir des extraits trouvés…" }));
   const key = [text, F.kind, F.from].join("|");
-  (RC[key] ??= sources(L).then(S => fetch("/api/rag", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: text, sources: S.map(({ n, label, text }) => ({ n, label, text })) }) }).then(r => r.json()).then(r => ({ ...r, S }))).catch(() => ({ error: "Le serveur de démonstration ne répond pas." })))
+  (RC[key] ??= sources(L).then(S => fetch(RAG_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: text, sources: S.map(({ n, label, text }) => ({ n, label, text })) }) }).then(r => r.json()).then(r => ({ ...r, S }))).catch(() => ({ error: "Le serveur de démonstration ne répond pas." })))
     .then(r => { if (r.error) delete RC[key]; box.replaceChildren(...ragView(r)); });
   return box; }
 // --- results
@@ -208,5 +209,7 @@ try {
   $("cov").textContent = `${nn} Notes et ${E.docs.length - nn} Focus, jusqu'à ${day(ds.at(-1))}.`; $("go").disabled = false; location.hash.length > 1 ? fromHash() : home();
 } catch (e) { $("st").textContent = "Les publications n'ont pas pu être chargées. Rechargez la page, ou essayez un navigateur plus récent."; console.error(e); }
 </script>
+<!-- Assistant vocal et écrit (ElevenLabs), base : Notes 2025-2026 et réponses vérifiées (kb/) -->
+<elevenlabs-convai agent-id="agent_5501m9t2j7bnegyrp0n51453h89d"></elevenlabs-convai><script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
 </body>
 </html>
