@@ -1,5 +1,5 @@
 // Question bank: decides whether a user's question is the SAME as a prepared one. Strict on purpose: a wrong answer is worse than none.
-import { tokens, stem, fold, SYNONYMS } from "./search.js?v=mxn6agau";
+import { tokens, stem, fold, SYNONYMS } from "./search.js?v=mxn6ole9";
 const DIR = { up: "augmenter augmentation hausse hausser relever releve accroitre monter plus davantage renforcer revaloriser", down: "baisser baisse reduire reduction diminuer diminution moins alleger couper limiter", stop: "supprimer suppression abolir abandonner arreter enlever renoncer interdire interdiction fin finir retirer", keep: "garder maintenir conserver continuer prolonger" };
 const D = {}; for (const [k, v] of Object.entries(DIR)) v.split(" ").forEach(w => D[stem(w)] = k);
 const raw = s => (fold(s).match(/[a-z0-9]+/g) || []).map(stem);
