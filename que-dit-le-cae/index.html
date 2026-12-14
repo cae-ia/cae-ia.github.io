@@ -39,6 +39,7 @@ summary::after{content:"+";font:1.4rem/1 var(--sans);color:var(--muted);margin-l
 .h{display:flex;flex-direction:column;gap:.3rem;min-width:0}.t{font:600 1.15rem/1.3 var(--sans);text-wrap:balance;margin:0}.t a{color:inherit;text-decoration:none}.t a:hover{color:var(--accent);text-decoration:underline}
 .v{font-size:.98rem;line-height:1.45;color:var(--muted);max-width:44rem}.m{font:.82rem var(--sans);color:var(--muted)}
 .b{padding:0 0 1.4rem 2.9rem;max-width:49rem}.b ul{padding-left:1.1rem;margin:.9rem 0}.b li{margin:.5rem 0}.lead{font-size:1.12rem;line-height:1.5;margin:0}
+.rag{background:var(--panel);border-top:2px solid var(--accent);padding:1.1rem 1.2rem 1rem}.rag ul{padding-left:1.1rem;margin:.9rem 0}.rag li{margin:.35rem 0}.rag .m{font:.75rem var(--sans);color:var(--muted);margin:.9rem 0 0}
 .lim{font-size:.95rem;color:var(--muted);border-left:3px solid var(--rule);padding-left:.9rem;margin:1rem 0 0}
 a.c{font:600 .7rem var(--sans);white-space:nowrap;text-decoration:none;border:1px solid var(--rule);border-radius:999px;padding:.12rem .5rem;margin-left:.25rem;vertical-align:.1em}a.c:hover{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 blockquote{margin:0 0 .9rem;font-size:1.02rem;line-height:1.55}mark{background:var(--hl);color:inherit;border-radius:2px;padding:0 .08em}
@@ -61,15 +62,15 @@ footer{margin-top:4rem;border-top:1px solid var(--rule);font-size:.88rem;color:v
 <main class="page" id="m"><p class="m" id="st" role="status" style="margin-top:2rem">Chargement des publications</p></main>
 <footer><div class="page"><p>Les réponses sont rédigées avec l'IA à partir d'extraits, puis comparées phrase par phrase à ces extraits. La recherche affiche des extraits et ne rédige rien. Seules les publications du CAE font foi, à leur date. Les Focus n'engagent que leurs auteurs.</p><p>Proposition de travail d'Adrien Joly (LSE), non validée par le CAE. Votre question reste dans votre navigateur. Méthode inspirée de <a href="https://recherche.ccomptes.fr/">Qu'en dit la Cour ?</a>. <span id="cov"></span></p></div></footer>
 <script type="module">
-import { Engine, tokens, stem, fold, SYNONYMS } from "./search.js?v=mxn4jeu4";
-import { Bank } from "./bank.js?v=mxn4jeu4";
+import { Engine, tokens, stem, fold, SYNONYMS } from "./search.js?v=mxn4vj8n";
+import { Bank } from "./bank.js?v=mxn4vj8n";
 const $ = i => document.getElementById(i), M = $("m");
 const el = (t, p = {}, ...k) => { const n = Object.assign(document.createElement(t), p); n.append(...k.flat().filter(x => x != null)); return n; };
-const gz = async f => new Response((await fetch("data/" + f + ".gz?v=mxn4jeu4").then(r => { if (!r.ok) throw Error(f); return r; })).body.pipeThrough(new DecompressionStream("gzip")));
+const gz = async f => new Response((await fetch("data/" + f + ".gz?v=mxn4vj8n").then(r => { if (!r.ok) throw Error(f); return r; })).body.pipeThrough(new DecompressionStream("gzip")));
 const MO = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const day = d => d ? MO[+d.slice(5, 7) - 1] + " " + d.slice(0, 4) : "date inconnue";
 let force = null, E, ANS = [], cur = null, only = null, tab = "qf", F = { kind: "", from: "", sort: "s" }; const T = {};
-const txt = d => T[d] ??= fetch(`data/txt/${d}.json?v=mxn4jeu4`).then(r => r.json());
+const txt = d => T[d] ??= fetch(`data/txt/${d}.json?v=mxn4vj8n`).then(r => r.json());
 const pdf = (d, p) => `${E.docs[d].pdf}#page=${p}`;
 const ext = (href, textContent, className = "", title = "") => el("a", { href, textContent, className, title, target: "_blank", rel: "noopener" });
 
@@ -105,9 +106,29 @@ function home() { cur = null; only = null; const out = [tabs()];
 const more = q => { const b = el("button", { className: "pill", type: "button", textContent: "Voir toutes les publications sur cette question" }); b.style.marginTop = "1rem"; b.onclick = () => { $("q").value = q; go(); }; return b; };
 const METHOD = [
   ["Comment les publications sont trouvées", ["Chaque Note et chaque Focus est découpé en passages d'une page au plus. La recherche compare les mots de la question, son sens, et une liste de questions courantes associées à chaque publication par une IA. Elle regroupe ensuite les passages par publication et favorise légèrement les plus récentes."]],
-  ["Comment les réponses sont écrites", ["Une première IA lit les Notes en entier et dresse la liste des questions. Une deuxième rédige les réponses à partir des seuls extraits. Une troisième compare chaque phrase à l'extrait cité et corrige les erreurs : sur 394 phrases, 49 points ont été corrigés ou supprimés. L'équipe du CAE ne les a pas relues.", "Pour l'instant, les questions couvrent treize Notes de septembre 2025 à novembre 2026, et six grands thèmes."]],
+  ["Comment les réponses sont écrites", ["Une première IA lit les Notes en entier et dresse la liste des questions. Une deuxième rédige les réponses à partir des seuls extraits. Une troisième compare chaque phrase à l'extrait cité et corrige les erreurs : sur 479 phrases, 56 ont été corrigées. L'équipe du CAE ne les a pas relues.", "Pour l'instant, les questions couvrent les seize Notes de mai 2025 à novembre 2026, et six grands thèmes."]],
   ["Ce que valent les résultats", ["Sur 40 questions en langage courant, écrites par une autre IA qui ne connaissait pas l'outil, la bonne publication arrive en tête 28 fois et dans les cinq premières 36 fois (décembre 2026).", "Sur 50 questions de la liste, reformulées, la bonne réponse figure 48 fois parmi les trois proposées."]],
   ["Ce qui manque", ["Les tableaux et les graphiques sont mal lus. Trois publications sans PDF sont absentes et douze Focus n'existent qu'en anglais. Les nouvelles publications sont ajoutées à la main."]]];
+// --- local RAG demo (demo/serve_rag.py on port 8769; inactive on the public site)
+const RAG = location.port === "8769" && location.hostname === "127.0.0.1", RC = {};
+const withCites = (s, S) => { const o = []; s.split(/((?:\s*\[\d+(?:\s*[,;]\s*\d+)*\])+)/).forEach(x => { if (!/\[\d/.test(x)) return x && o.push(x);
+  const ns = [...new Set((x.match(/\d+/g) || []).map(Number))].map(n => S[n - 1]).filter(Boolean); o.push(" ", ...cite([...new Map(ns.map(z => [z.doc + ":" + z.page, z])).values()].slice(0, 3))); }); return o; };
+function ragView(r) { const k = el("p", { className: "kick", textContent: "Synthèse des extraits par IA (démonstration)" });
+  if (r.error) return [k, el("p", { className: "w", textContent: r.error })];
+  const S = r.S, L = r.text.split("\n").map(x => x.trim()).filter(Boolean), out = [k], li = [];
+  for (const x of L) { if (/^HORS\s*:/.test(x)) out.push(el("p", { className: "w", textContent: x.replace(/^HORS\s*:\s*/, "") }));
+    else if (/^REPONSE\s*:/i.test(x)) out.push(el("p", { className: "lead" }, withCites(x.replace(/^REPONSE\s*:\s*/i, ""), S)));
+    else if (/^[-•*]\s/.test(x)) li.push(el("li", {}, withCites(x.replace(/^[-•*]\s+/, ""), S)));
+    else if (/^LIMITE\s*:/i.test(x)) { if (li.length) out.push(el("ul", {}, li.splice(0))); out.push(el("p", { className: "lim" }, x.replace(/^LIMITE\s*:\s*/i, ""))); } }
+  if (li.length) out.push(el("ul", {}, li));
+  out.push(el("p", { className: "m", textContent: `Rédigé en ${r.seconds} s par ${r.model}, à partir de ${S.length} extraits · coût ${r.cost.toFixed(4)} $` }));
+  return out; }
+function ragBox(text, L) {
+  const box = el("section", { className: "near rag" }, el("p", { className: "kick", textContent: "Synthèse des extraits par IA (démonstration)" }), el("p", { className: "m", textContent: "Rédaction à partir des extraits trouvés…" }));
+  const key = [text, F.kind, F.from].join("|");
+  (RC[key] ??= sources(L).then(S => fetch("/api/rag", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: text, sources: S.map(({ n, label, text }) => ({ n, label, text })) }) }).then(r => r.json()).then(r => ({ ...r, S }))).catch(() => ({ error: "Le serveur de démonstration ne répond pas." })))
+    .then(r => { if (r.error) delete RC[key]; box.replaceChildren(...ragView(r)); });
+  return box; }
 // --- results
 function filters(R, Q, text) { const sel = (k, L, label) => { const s = el("select", {}, L.map(([value, textContent]) => el("option", { value, textContent, selected: F[k] === value }))); s.setAttribute("aria-label", label); s.onchange = () => { F[k] = s.value; run(); }; return s; };
   const Y = [...new Set(E.docs.map(d => (d.date || "").slice(0, 4)).filter(Boolean))].sort().reverse();
@@ -121,6 +142,7 @@ async function run() {
   if (only != null) { const b = el("button", { className: "pill", type: "button", textContent: "Chercher partout" }); b.onclick = () => { only = null; run(); }; out.push(el("p", { className: "w" }, "Recherche dans « " + E.docs[only].title + " » ", b)); }
   const near = R.results.length; if (none) R.results = []; out.push(filters(R, Q, text));
   const mb = only == null ? BANK.match(text, R.weak === 2 ? [] : E.search(text).results.map(r => r.doc)) : { open: null, near: [] }, a = mb.open !== null || (mb.near.length && R.weak < 2);
+  if (RAG && !none && only == null && mb.open === null) out.push(ragBox(text, R.results));
   if (a) out.push(el("section", { className: "near" }, (mb.open !== null ? [mb.open, ...mb.near] : mb.near).map((i, k) => card(ANS[i], k + 1, i === mb.open))), none ? null : el("p", { className: "kick sep", textContent: "Publications" }));
   if (none) { const b = el("button", { className: "pill", type: "button", textContent: "Revenir aux grandes questions" }); b.onclick = () => { $("q").value = ""; go(); }; out.push(el("p", { className: "w", textContent: "Je n'ai pas trouvé de publication du CAE qui traite cette question. Essayez avec d'autres mots, par exemple le nom de la politique publique." }), el("div", { className: "f" }, near ? (() => { const c = el("button", { className: "pill", type: "button", textContent: "Voir quand même les plus proches" }); c.onclick = () => { force = text; run(); }; return c; })() : null, b)); M.replaceChildren(...out.filter(Boolean)); return; }
   if (R.weak === 1 && only == null && !a) out.push(el("p", { className: "w", textContent: "Correspondance partielle : vérifiez que ces extraits répondent bien à votre question." }));
@@ -133,11 +155,14 @@ async function run() {
   if (cur === id) M.replaceChildren(...out.filter(Boolean));
 }
 // Synthesis is done by the user's own assistant. Rules follow the errors found in testing: scope, reversed meaning, dates, missing answers.
-async function prompt(text, L, Q) {
-  const S = []; let n = 0;
+async function sources(L) { // top 5 publications, 3 pages each
+  const S = [];
   for (const r of L.slice(0, 5)) { const D = E.docs[r.doc], t = await txt(r.doc), seen = new Set();
-    for (const c of r.chunks) { if (seen.size >= 3) break; if (seen.has(E.chunkPage[c])) continue; seen.add(E.chunkPage[c]);
-      S.push(`[${++n}] ${D.kind} du CAE, « ${D.title} », ${D.authors.join(", ")}, ${day(D.date)}, page ${E.chunkPage[c]}\n${D.pdf}#page=${E.chunkPage[c]}\n${t[c - D.start]}`); } }
+    for (const c of r.chunks) { if (seen.size >= 3) break; const page = E.chunkPage[c]; if (seen.has(page)) continue; seen.add(page);
+      S.push({ n: S.length + 1, doc: r.doc, page, label: `${D.kind} du CAE, « ${D.title} », ${D.authors.join(", ")}, ${day(D.date)}, page ${page}`, text: t[c - D.start] }); } }
+  return S; }
+async function prompt(text, L, Q) {
+  const S = (await sources(L)).map(s => `[${s.n}] ${s.label}\n${pdf(s.doc, s.page)}\n${s.text}`);
   return `Tu aides un lecteur à savoir ce que le Conseil d'analyse économique (CAE) a publié sur une question. Réponds en français.
 
 Règles, par ordre d'importance :
